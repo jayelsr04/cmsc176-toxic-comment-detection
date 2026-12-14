@@ -17,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Cached 200k train (`7.93%` toxic) + 97,320 val + 97,320 test splits locally in `data/`.
   - Trained TF-IDF + Logistic Regression baseline: `toxicity` PR-AUC **0.6843** / ROC-AUC **0.9379** / F1 **0.6255** (`results/baseline_test_metrics.csv`, `results/baseline_thresholds.json`).
   - Exported 200-word filtered toxic lexicon to `results/toxic_lexicon.json` (Handoff 1 ready for Track B / Meloshane).
+- **Completed T09 (DistilBERT Architecture & Training Loop):**
+  - Added `src/model.py`: `DistilBertToxicityClassifier` (6-layer `distilbert-base-uncased` + 7-output sigmoid head, `BCEWithLogitsLoss` on soft annotator fractions, Table 3 hyperparameters, 2,000-step Drive checkpointing, truncation rate logging, validation F1 threshold tuning, and severity scorer).
+  - Added `notebooks/02_train_distilbert_clean.ipynb` for Run A (Clean 200k) on Google Colab T4 GPU.
 
 ### Planned
 - Implement 5-type obfuscation engine and rule-based normalizer with span mapping (Track B)
