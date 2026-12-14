@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Jupyter / Colab
+.ipynb_checkpoints/
+
+# Data & Model Checkpoints (store in Google Drive)
+data/
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.csv
+*.parquet
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
