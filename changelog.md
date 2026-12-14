@@ -12,7 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added `requirements.txt` for Colab and local development.
 - Added `src/data.py` (T02 & T03): `google/civil_comments` loader, 200k random training sampler (`seed=42`), light cleaning (strips URLs/HTML/extra whitespace while keeping stop words & punctuation), and parquet caching.
 - Added `src/baseline.py` (T04 & T05): TF-IDF (word + char n-grams) + 7 Logistic Regression classifiers, validation F1 threshold tuning, test evaluation (PR-AUC, ROC-AUC, P/R/F1), and filtered toxic lexicon extraction (excluding identity terms).
-- Added `notebooks/01_data_and_baseline.ipynb` for running Phase 1 & 2 on Google Colab with Drive caching.
+- Added `notebooks/01_data_and_baseline.ipynb` and `scripts/run_phase1_2.py`.
+- **Completed Phase 1 & 2 (T02–T05):**
+  - Cached 200k train (`7.93%` toxic) + 97,320 val + 97,320 test splits locally in `data/`.
+  - Trained TF-IDF + Logistic Regression baseline: `toxicity` PR-AUC **0.6843** / ROC-AUC **0.9379** / F1 **0.6255** (`results/baseline_test_metrics.csv`, `results/baseline_thresholds.json`).
+  - Exported 200-word filtered toxic lexicon to `results/toxic_lexicon.json` (Handoff 1 ready for Track B / Meloshane).
 
 ### Planned
 - Implement 5-type obfuscation engine and rule-based normalizer with span mapping (Track B)
