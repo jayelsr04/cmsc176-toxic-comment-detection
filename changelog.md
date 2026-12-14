@@ -8,12 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added (branch: `development`)
+- Added `requirements.txt` for Colab and local development.
+- Added `src/data.py` (T02 & T03): `google/civil_comments` loader, 200k random training sampler (`seed=42`), light cleaning (strips URLs/HTML/extra whitespace while keeping stop words & punctuation), and parquet caching.
+- Added `src/baseline.py` (T04 & T05): TF-IDF (word + char n-grams) + 7 Logistic Regression classifiers, validation F1 threshold tuning, test evaluation (PR-AUC, ROC-AUC, P/R/F1), and filtered toxic lexicon extraction (excluding identity terms).
+- Added `notebooks/01_data_and_baseline.ipynb` for running Phase 1 & 2 on Google Colab with Drive caching.
+
 ### Planned
-- Set up Python/Colab environment and `requirements.txt`
-- Load `google/civil_comments` and generate the 200,000-comment training sample (`seed=42`)
-- Build TF-IDF + Logistic Regression baseline and extract filtered toxic lexicon
-- Implement 5-type obfuscation engine and rule-based normalizer with span mapping
-- Fine-tune DistilBERT (Run A: clean, Run B: augmented) with Drive checkpointing
+- Implement 5-type obfuscation engine and rule-based normalizer with span mapping (Track B)
+- Fine-tune DistilBERT (Run A: clean, Run B: augmented) with Drive checkpointing (Track A)
 - Run 4-pillar evaluation suite (Classification, Robustness 2×2 ablation, Severity, SHAP Faithfulness & Plausibility)
 - Build interactive Gradio/Streamlit demo and presentation deck
 
