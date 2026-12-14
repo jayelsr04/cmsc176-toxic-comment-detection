@@ -20,8 +20,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Completed T09 (DistilBERT Architecture & Training Loop):**
   - Added `src/model.py`: `DistilBertToxicityClassifier` (6-layer `distilbert-base-uncased` + 7-output sigmoid head, `BCEWithLogitsLoss` on soft annotator fractions, Table 3 hyperparameters, 2,000-step Drive checkpointing, truncation rate logging, validation F1 threshold tuning, and severity scorer).
   - Added `notebooks/02_train_distilbert_clean.ipynb` for Run A (Clean 200k) on Google Colab T4 GPU.
-- **Built Evaluation Suite (`src/evaluate.py`, T15):**
+- **Built Evaluation Suite (`src/evaluate.py`, T15) & Remaining Track A Notebooks:**
   - Implemented per-attribute classification metrics (PR-AUC, ROC-AUC, P/R/F1), severity evaluation (Spearman, Pearson, Quadratic Weighted Kappa), and the 100-comment flagged test sampler (`export_plausibility_sample`) for manual rationale annotation (`T14`).
+  - Added `notebooks/03_train_distilbert_augmented.ipynb` (ready for Run B / `T11` once Meloshane delivers `train_disguised_4types.parquet`).
+  - Added `notebooks/04_evaluation_and_plots.ipynb` (runs `T15` Classification & Severity evaluation and exports `100_comment_rationales.csv` for `T14`).
 
 ### Planned
 - Implement 5-type obfuscation engine and rule-based normalizer with span mapping (Track B)
