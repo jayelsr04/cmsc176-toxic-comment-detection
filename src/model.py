@@ -215,14 +215,43 @@ def train_distilbert(
 
     best_val_loss = float("inf")
     global_step = 0
+    resume_step = 0
     history = []
+
+    # Auto-resume from latest periodic checkpoint in Drive if present
+    existing_ckpts = sorted(
+        ckpt_dir.glob("checkpoint_step_*.pt"),
+        key=lambda p: int(p.stem.split("_")[-1]),
+    )
+    if existing_ckpts:
+        latest_ckpt_path = existing_ckpts[-1]
+        ckpt = torch.load(latest_ckpt_path, map_location=device)
+        model.load_state_dict(ckpt["model_state_dict"])
+        if "optimizer_state_dict" in ckpt:
+            optimizer.load_state_dict(ckpt["optimizer_state_dict"])
+        if "scheduler_state_dict" in ckpt:
+            scheduler.load_state_dict(ckpt["scheduler_state_dict"])
+        else:
+            for _ in range(int(ckpt.get("step", 0))):
+                scheduler.step()
+        resume_step = int(ckpt.get("step", 0))
+        best_val_loss = float(ckpt.get("best_val_loss", ckpt.get("val_loss", float("inf"))))
+        print(
+            f"Resuming from {latest_ckpt_path.name} "
+            f"(step={resume_step}/{total_steps}, best_val_loss={best_val_loss:.5f})"
+        )
 
     for epoch in range(1, epochs + 1):
         model.train()
         running_loss = 0.0
+        steps_in_epoch = 0
         pbar = tqdm(train_loader, desc=f"Epoch {epoch}/{epochs}")
 
         for step, batch in enumerate(pbar, start=1):
+            if global_step < resume_step:
+                global_step += 1
+                continue
+
             input_ids = batch["input_ids"].to(device, non_blocking=True)
             attention_mask = batch["attention_mask"].to(device, non_blocking=True)
             labels = batch["labels"].to(device, non_blocking=True)
@@ -240,14 +269,21 @@ def train_distilbert(
             scheduler.step()
 
             global_step += 1
+            steps_in_epoch += 1
             running_loss += loss.item()
             if global_step % 100 == 0:
-                pbar.set_postfix(loss=f"{running_loss / step:.4f}", step=global_step)
+                pbar.set_postfix(loss=f"{running_loss / steps_in_epoch:.4f}", step=global_step)
 
             if global_step % save_every_steps == 0 or global_step == total_steps:
                 val_loss, _ = evaluate_loss_and_probs(model, val_loader, device, use_fp16)
                 print(f"\n[Step {global_step}/{total_steps}] val_loss={val_loss:.5f}")
                 history.append({"step": global_step, "epoch": epoch, "val_loss": val_loss})
+
+                if val_loss < best_val_loss:
+                    best_val_loss = val_loss
+                    torch.save(model.state_dict(), ckpt_dir / "best_model.pt")
+                    tokenizer.save_pretrained(ckpt_dir / "tokenizer")
+                    print(f"  -> New best model saved (val_loss={best_val_loss:.5f})")
 
                 # Save periodic checkpoint to Drive
                 torch.save(
@@ -255,16 +291,13 @@ def train_distilbert(
                         "step": global_step,
                         "epoch": epoch,
                         "val_loss": val_loss,
+                        "best_val_loss": best_val_loss,
                         "model_state_dict": model.state_dict(),
+                        "optimizer_state_dict": optimizer.state_dict(),
+                        "scheduler_state_dict": scheduler.state_dict(),
                     },
                     ckpt_dir / f"checkpoint_step_{global_step}.pt",
                 )
-
-                if val_loss < best_val_loss:
-                    best_val_loss = val_loss
-                    torch.save(model.state_dict(), ckpt_dir / "best_model.pt")
-                    tokenizer.save_pretrained(ckpt_dir / "tokenizer")
-                    print(f"  -> New best model saved (val_loss={best_val_loss:.5f})")
 
                 model.train()
 

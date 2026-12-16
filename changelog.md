@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Implemented per-attribute classification metrics (PR-AUC, ROC-AUC, P/R/F1), severity evaluation (Spearman, Pearson, Quadratic Weighted Kappa), and the 100-comment flagged test sampler (`export_plausibility_sample`) for manual rationale annotation (`T14`).
   - Added `notebooks/03_train_distilbert_augmented.ipynb` (ready for Run B / `T11` once Meloshane delivers `train_disguised_4types.parquet`).
   - Added `notebooks/04_evaluation_and_plots.ipynb` (runs `T15` Classification & Severity evaluation and exports `100_comment_rationales.csv` for `T14`).
+- **Added Auto-Resume Checkpointing (`src/model.py`):** `train_distilbert` now automatically detects the latest `checkpoint_step_*.pt` in Google Drive and resumes training from that step (saving optimizer & scheduler state too).
 
 ### Planned
 - Implement 5-type obfuscation engine and rule-based normalizer with span mapping (Track B)
