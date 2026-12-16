@@ -25,11 +25,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Added `notebooks/03_train_distilbert_augmented.ipynb` (ready for Run B / `T11` once Meloshane delivers `train_disguised_4types.parquet`).
   - Added `notebooks/04_evaluation_and_plots.ipynb` (runs `T15` Classification & Severity evaluation and exports `100_comment_rationales.csv` for `T14`).
 - **Added Auto-Resume Checkpointing (`src/model.py`):** `train_distilbert` now automatically detects the latest `checkpoint_step_*.pt` in Google Drive and resumes training from that step (saving optimizer & scheduler state too).
+- **Completed Phase 3 code (T06–T08, Track B / Meloshane):**
+  - Added `src/obfuscation.py` (T06): 5 perturbation types (leetspeak, spacing, repetition, lookalike homoglyphs, typos), seeded `Obfuscator`, and `load_lexicon()` which drops identity terms (Dixon et al., 2018) and function/topic words (`the`, `you`, `trump`, ...) from `toxic_lexicon.json` (200 -> 166 words).
+  - Added `src/normalizer.py` (T07): reverses lookalikes (+ zero-width/fullwidth), leetspeak, spacing and repetition; every token keeps its span in the original text for SHAP highlighting. Pass `vocab=tokenizer.vocab` for best results. Typos are intentionally not reversed (unseen attack).
+  - Added `make_obfuscated_test()` / `make_disguised_train()`, `scripts/make_obfuscated_data.py` and `notebooks/05_make_obfuscated_data.ipynb` (T08) -> `test_obfuscated_5types.parquet`, `train_disguised_4types.parquet` (Handoff 2), `obfuscation_summary.json`.
+  - Added `tests/` (74 unit tests). Normalizer recovery on synthetic sentences (30k-word vocab): lookalike 100%, leetspeak 99.6%, repetition 99.0%, spacing 96.0%, typo 0% (by design).
+- **Built Track B pipeline, evaluation and demo code (T13, T16, T17, T18 / Meloshane):**
+  - Added `src/inference.py` (T13): `ToxicityPipeline` (clean -> normalize -> DistilBERT -> 7 scores, flags, severity) with word-level SHAP (`shap.maskers.Text`, hidden words -> `[MASK]`); top-5 words are mapped back to what the user typed (`idiot` -> `id1ot`). `from_checkpoint()` loads `best_model.pt` + `tokenizer/`.
+  - Added `src/evaluate_track_b.py` (T16/T17): per-type robustness table (recall/F1 clean vs obfuscated, drops, attack success rate, typo marked unseen), 2x2 ablation summary, ERASER faithfulness (comprehensiveness/sufficiency, SHAP top-5 vs random, Wilcoxon test) and HateXplain-style token F1 plausibility.
+  - Added `notebooks/06_track_b_robustness_and_explainability.ipynb` (T16/T17) and `notebooks/07_live_demo.ipynb` + `app.py` (T18, Gradio: score bars, severity badge, SHAP highlights on typed text, before/after normalizer).
+  - Added `tests/stubs.py` (offline stub model/tokenizer) and `tests/test_inference_and_eval.py`; 81 tests pass. Code is verified on the stub only; real numbers come from running notebooks 06/07 in Colab after T10–T12.
 
 ### Planned
-- Implement 5-type obfuscation engine and rule-based normalizer with span mapping (Track B)
 - Fine-tune DistilBERT (Run A: clean, Run B: augmented) with Drive checkpointing (Track A)
-- Run 4-pillar evaluation suite (Classification, Robustness 2×2 ablation, Severity, SHAP Faithfulness & Plausibility)
+- Run 4-pillar evaluation suite (Track B code ready: notebook 06) (Classification, Robustness 2×2 ablation, Severity, SHAP Faithfulness & Plausibility)
 - Build interactive Gradio/Streamlit demo and presentation deck
 
 ---
