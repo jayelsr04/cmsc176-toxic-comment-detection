@@ -39,6 +39,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Finished all 12,500 steps (2 epochs) on Colab T4 GPU and saved `best_model.pt` to Drive.
   - Downloaded & committed `results/run_a_clean_test_metrics.csv` and `results/run_a_clean_thresholds.json`.
   - Major gains over TF-IDF baseline on Test Set (97,320 comments): `toxicity` PR-AUC **0.7839** (vs 0.6843), `insult` **0.7914** (vs 0.7033), `obscene` **0.6427** (vs 0.3489), `sexual_explicit` **0.5444** (vs 0.1878), `identity_attack` **0.4395** (vs 0.2945), `threat` **0.4037** (vs 0.1656).
+  - Run A Severity evaluation (`results/run_a_clean_severity_metrics.json`): Pearson **0.8128**, Spearman **0.6201**, QWK **0.7321**.
+- **Completed T11 & T12 (DistilBERT Run B — Augmented 212k Training + Frozen Thresholds):**
+  - Finished all 13,268 steps (2 epochs) on Colab T4 GPU (`200k clean + 12,270 4-type disguised copies`, no typos) and saved `best_model.pt` to Drive.
+  - Downloaded & committed `results/run_b_augmented_test_metrics.csv` and `results/run_b_augmented_thresholds.json`.
+  - Clean-test performance preserved (and improved recall/F1 on `obscene`, `threat`, `identity_attack`, `sexual_explicit`): `toxicity` PR-AUC **0.7757** / ROC-AUC **0.9681** / F1 **0.6968** (`recall=0.7157`).
 
 ### Planned
 - Fine-tune DistilBERT (Run A: clean, Run B: augmented) with Drive checkpointing (Track A)
