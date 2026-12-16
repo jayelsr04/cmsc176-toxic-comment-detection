@@ -35,6 +35,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Added `src/evaluate_track_b.py` (T16/T17): per-type robustness table (recall/F1 clean vs obfuscated, drops, attack success rate, typo marked unseen), 2x2 ablation summary, ERASER faithfulness (comprehensiveness/sufficiency, SHAP top-5 vs random, Wilcoxon test) and HateXplain-style token F1 plausibility.
   - Added `notebooks/06_track_b_robustness_and_explainability.ipynb` (T16/T17) and `notebooks/07_live_demo.ipynb` + `app.py` (T18, Gradio: score bars, severity badge, SHAP highlights on typed text, before/after normalizer).
   - Added `tests/stubs.py` (offline stub model/tokenizer) and `tests/test_inference_and_eval.py`; 81 tests pass. Code is verified on the stub only; real numbers come from running notebooks 06/07 in Colab after T10–T12.
+- **Completed T10 (DistilBERT Run A — Clean 200k Training):**
+  - Finished all 12,500 steps (2 epochs) on Colab T4 GPU and saved `best_model.pt` to Drive.
+  - Downloaded & committed `results/run_a_clean_test_metrics.csv` and `results/run_a_clean_thresholds.json`.
+  - Major gains over TF-IDF baseline on Test Set (97,320 comments): `toxicity` PR-AUC **0.7839** (vs 0.6843), `insult` **0.7914** (vs 0.7033), `obscene` **0.6427** (vs 0.3489), `sexual_explicit` **0.5444** (vs 0.1878), `identity_attack` **0.4395** (vs 0.2945), `threat` **0.4037** (vs 0.1656).
 
 ### Planned
 - Fine-tune DistilBERT (Run A: clean, Run B: augmented) with Drive checkpointing (Track A)
