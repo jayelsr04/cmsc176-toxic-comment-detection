@@ -44,6 +44,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Finished all 13,268 steps (2 epochs) on Colab T4 GPU (`200k clean + 12,270 4-type disguised copies`, no typos) and saved `best_model.pt` to Drive.
   - Downloaded & committed `results/run_b_augmented_test_metrics.csv` and `results/run_b_augmented_thresholds.json`.
   - Clean-test performance preserved (and improved recall/F1 on `obscene`, `threat`, `identity_attack`, `sexual_explicit`): `toxicity` PR-AUC **0.7757** / ROC-AUC **0.9681** / F1 **0.6968** (`recall=0.7157`).
+- **Completed T15 (Full Track A Classification & Severity Evaluation):**
+  - Downloaded & committed `results/run_b_augmented_severity_metrics.json`: Pearson **0.8089**, Spearman **0.6189**, QWK **0.7336** (slightly higher QWK than Run A's 0.7321!).
+  - **100% of Track A (Jana: T02–T05, T09–T12, T15) is complete!**
 
 ### Planned
 - Fine-tune DistilBERT (Run A: clean, Run B: augmented) with Drive checkpointing (Track A)
